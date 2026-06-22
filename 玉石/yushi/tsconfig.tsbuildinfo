@@ -1,0 +1,1 @@
+{"root":["./src/chapterpage.ts","./src/craft.ts","./src/initminesmap.ts","./src/main.ts","./src/mines.ts","./src/origins.ts","./src/renderchapters.ts","./src/today.ts","./src/vite-env.d.ts","./src/data/chapters.ts","./src/data/minesmap.ts","./src/modules/navigation.ts","./src/modules/scrollactivation.ts"],"version":"5.6.3"}

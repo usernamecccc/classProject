@@ -1,0 +1,10 @@
+{
+  "req_id": "R-001",
+  "criterion": "transition_coverage",
+  "state_coverage_rate": 100.0,
+  "transition_coverage_rate": 100.0,
+  "total_sequences": 12,
+  "total_steps": 70,
+  "not_covered_states": [],
+  "not_covered_transitions": []
+}

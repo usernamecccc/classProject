@@ -1,0 +1,86 @@
+{
+  "req_id": "R-001",
+  "coverage_items": [
+    {
+      "id": "c2df2d52-0bf8-4afc-aa97-2c0d96e2a4cf",
+      "field": "email",
+      "dimension": "valid_class",
+      "description": "email：有效输入（类型=string, required=True）",
+      "source": "auto"
+    },
+    {
+      "id": "61b02d28-f8fe-4b36-97ed-bf5d143db801",
+      "field": "email",
+      "dimension": "invalid_class",
+      "description": "email：无效输入（缺失或类型错误）",
+      "source": "auto"
+    },
+    {
+      "id": "824632a1-17fb-4a66-8eca-4893a6d3e63e",
+      "field": "password",
+      "dimension": "valid_class",
+      "description": "password：有效输入（类型=string, required=True）",
+      "source": "auto"
+    },
+    {
+      "id": "f6623cee-94fd-4f9d-8c25-55e3b18e3029",
+      "field": "password",
+      "dimension": "invalid_class",
+      "description": "password：无效输入（缺失或类型错误）",
+      "source": "auto"
+    },
+    {
+      "id": "b2d21d94-c3d9-4752-85d6-45a1e0dc485e",
+      "field": "invite_code",
+      "dimension": "valid_class",
+      "description": "invite_code：有效输入（类型=string, required=True）",
+      "source": "auto"
+    },
+    {
+      "id": "643a9681-ac31-45be-96d1-d7464e1a72af",
+      "field": "invite_code",
+      "dimension": "invalid_class",
+      "description": "invite_code：无效输入（缺失或类型错误）",
+      "source": "auto"
+    },
+    {
+      "id": "eefe6d55-c599-48a9-8420-77269266dec7",
+      "field": "password",
+      "dimension": "boundary",
+      "description": "password 边界：规则 length >= 8, contains uppercase, lowercase, digit（下界、上界、越界）",
+      "source": "auto"
+    },
+    {
+      "id": "aea1590c-cafd-4857-ac52-d3aba2f074bf",
+      "field": "invite_code",
+      "dimension": "boundary",
+      "description": "invite_code 边界：规则 length == 6, alphanumeric（下界、上界、越界）",
+      "source": "auto"
+    },
+    {
+      "id": "833fee54-cf21-4025-b501-623c0ccd6c82",
+      "field": "condition_1",
+      "dimension": "condition",
+      "description": "条件 1：若 password invalid → return 400 error code",
+      "source": "auto"
+    },
+    {
+      "id": "5a9bc9f1-5b7e-4e17-ac5d-26f794f3c578",
+      "field": "condition_2",
+      "dimension": "condition",
+      "description": "条件 2：若 invite_code invalid → return 400 error code",
+      "source": "auto"
+    },
+    {
+      "id": "fb1767e9-03e1-47b2-8c37-258b608d6436",
+      "field": "condition_3",
+      "dimension": "condition",
+      "description": "条件 3：若 server error → return 500 error code",
+      "source": "auto"
+    }
+  ],
+  "edit_stats": {
+    "coverage_edit_count": 0,
+    "case_edit_count": 0
+  }
+}

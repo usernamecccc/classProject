@@ -1,0 +1,31 @@
+{
+  "req_id": "R-001",
+  "criterion": "transition_coverage",
+  "total_states": 19,
+  "total_transitions": 22,
+  "total_events": 13,
+  "total_sequences": 12,
+  "total_steps_before_opt": 82,
+  "total_steps_after_opt": 70,
+  "optimization": {
+    "before_sequences": 14,
+    "after_sequences": 12,
+    "before_steps": 82,
+    "after_steps": 70,
+    "sequences_reduced": 2,
+    "steps_reduced": 12,
+    "before_count": 14,
+    "after_count": 12,
+    "removed_reasons": [
+      "前缀合并：WBS-002 被 WBS-013 吸收",
+      "前缀合并：WBS-003 被 WBS-008 吸收"
+    ],
+    "dedup_count": 0,
+    "prefix_merge_count": 2
+  },
+  "model_summary": {
+    "state_count": 19,
+    "transition_count": 22,
+    "event_count": 13
+  }
+}

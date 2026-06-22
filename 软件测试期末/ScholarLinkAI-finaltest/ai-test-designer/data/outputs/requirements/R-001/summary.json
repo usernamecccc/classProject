@@ -1,0 +1,20 @@
+{
+  "req_id": "R-001",
+  "total_cases": 20,
+  "executed_cases": 20,
+  "passed": 20,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "coverage": {
+    "techniques": {
+      "ECP": 6,
+      "BVA": 6,
+      "DecisionTable": 8
+    }
+  },
+  "llm": {
+    "model": "deepseek-chat",
+    "base_url": "https://api.deepseek.com/v1"
+  },
+  "top_fail_reasons": {}
+}

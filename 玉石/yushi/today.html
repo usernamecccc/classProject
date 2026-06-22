@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>当代玉缘 · 传统与当下</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-stone-950 text-stone-100 antialiased">
+    <header
+      class="sticky top-0 z-40 border-b border-stone-800/80 bg-stone-950/90 backdrop-blur-sm"
+    >
+      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <a
+          href="/"
+          class="font-serif text-sm font-semibold tracking-widest text-jade-400"
+        >
+          玉石 · 时光轨迹
+        </a>
+        <a
+          href="/#chapter-today"
+          class="text-xs text-stone-400 hover:text-jade-300 transition"
+        >
+          ← 返回总览
+        </a>
+      </div>
+    </header>
+
+    <main id="today-root" class="pb-16"></main>
+
+    <footer class="border-t border-stone-800/80 py-6 text-center text-xs text-stone-500">
+      © 玉石文化叙事 · 非商业展示
+    </footer>
+
+    <script type="module" src="/src/today.ts"></script>
+  </body>
+</html>
+

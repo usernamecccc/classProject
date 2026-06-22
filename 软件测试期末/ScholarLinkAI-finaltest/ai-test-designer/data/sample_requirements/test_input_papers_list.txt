@@ -1,0 +1,12 @@
+R-PAPER-LIST
+标题：分页获取论文列表
+接口：GET /papers/list
+
+需求描述：
+系统提供论文列表查询接口，支持分页参数 page 和 page_size。
+page 和 page_size 都必须是正整数。
+
+约束：
+1) 当 page <= 0 或 page_size <= 0 时，返回 HTTP 400，status=error。
+2) 当 page > 0 且 page_size > 0 时，返回 HTTP 200，status=success。
+3) 成功时 data 中包含 papers（数组）和 pagination（对象）。

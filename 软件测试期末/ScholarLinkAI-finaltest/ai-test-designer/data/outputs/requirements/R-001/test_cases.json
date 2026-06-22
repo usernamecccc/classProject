@@ -1,0 +1,731 @@
+{
+  "requirement": {
+    "req_id": "R-001",
+    "title": "用户注册功能",
+    "endpoint": "/auth/register",
+    "method": "POST",
+    "description": "用户通过邮箱和密码注册账号，密码需要至少8位且包含大小写字母和数字。请求体包含 email、password、invite_code 字段。邀请码必须为6位字母数字组合。注册成功后返回用户信息，密码错误或服务异常返回对应错误码。",
+    "endpoint_template": "/auth/register",
+    "inputs": [
+      {
+        "name": "email",
+        "in": "body",
+        "required": true,
+        "type": "string",
+        "desc": "用户邮箱"
+      },
+      {
+        "name": "password",
+        "in": "body",
+        "required": true,
+        "type": "string",
+        "desc": "用户密码，至少8位且包含大小写字母和数字"
+      },
+      {
+        "name": "invite_code",
+        "in": "body",
+        "required": true,
+        "type": "string",
+        "desc": "邀请码，6位字母数字组合"
+      }
+    ],
+    "constraints": [
+      "password length >= 8",
+      "password must contain uppercase letters, lowercase letters, and digits",
+      "invite_code must be 6 alphanumeric characters"
+    ],
+    "expected_observable": [
+      "returns 200 on success with user info",
+      "returns 400 on invalid password or invite_code",
+      "returns 500 on server error"
+    ],
+    "structured_fields": {
+      "input_fields": [
+        {
+          "name": "email",
+          "in": "body",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "password",
+          "in": "body",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "invite_code",
+          "in": "body",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "data_ranges": [
+        {
+          "field": "password",
+          "rule": "length >= 8, contains uppercase, lowercase, digit"
+        },
+        {
+          "field": "invite_code",
+          "rule": "length == 6, alphanumeric"
+        }
+      ],
+      "conditions": [
+        {
+          "if": "password invalid",
+          "then": "return 400 error code"
+        },
+        {
+          "if": "invite_code invalid",
+          "then": "return 400 error code"
+        },
+        {
+          "if": "server error",
+          "then": "return 500 error code"
+        }
+      ]
+    },
+    "llm_raw": "{\n  \"req_id\": \"R-001\",\n  \"title\": \"用户注册功能\",\n  \"endpoint_template\": \"/auth/register\",\n  \"method\": \"POST\",\n  \"description\": \"用户通过邮箱和密码注册账号，密码需要至少8位且包含大小写字母和数字。请求体包含 email、password、invite_code 字段。邀请码必须为6位字母数字组合。注册成功后返回用户信息，密码错误或服务异常返回对应错误码。\",\n  \"inputs\": [\n    {\n      \"name\": \"email\",\n      \"in\": \"body\",\n      \"required\": true,\n      \"type\": \"string\",\n      \"desc\": \"用户邮箱\"\n    },\n    {\n      \"name\": \"password\",\n      \"in\": \"body\",\n      \"required\": true,\n      \"type\": \"string\",\n      \"desc\": \"用户密码，至少8位且包含大小写字母和数字\"\n    },\n    {\n      \"name\": \"invite_code\",\n      \"in\": \"body\",\n      \"required\": true,\n      \"type\": \"string\",\n      \"desc\": \"邀请码，6位字母数字组合\"\n    }\n  ],\n  \"constraints\": [\n    \"password length >= 8\",\n    \"password must contain uppercase letters, lowercase letters, and digits\",\n    \"invite_code must be 6 alphanumeric characters\"\n  ],\n  \"expected_observable\": [\n    \"returns 200 on success with user info\",\n    \"returns 400 on invalid password or invite_code\",\n    \"returns 500 on server error\"\n  ],\n  \"structured_fields\": {\n    \"input_fields\": [\n      {\n        \"name\": \"email\",\n        \"in\": \"body\",\n        \"type\": \"string\",\n        \"required\": true\n      },\n      {\n        \"name\": \"password\",\n        \"in\": \"body\",\n        \"type\": \"string\",\n        \"required\": true\n      },\n      {\n        \"name\": \"invite_code\",\n        \"in\": \"body\",\n        \"type\": \"string\",\n        \"required\": true\n      }\n    ],\n    \"data_ranges\": [\n      {\n        \"field\": \"password\",\n        \"rule\": \"length >= 8, contains uppercase, lowercase, digit\"\n      },\n      {\n        \"field\": \"invite_code\",\n        \"rule\": \"length == 6, alphanumeric\"\n      }\n    ],\n    \"conditions\": [\n      {\n        \"if\": \"password invalid\",\n        \"then\": \"return 400 error code\"\n      },\n      {\n        \"if\": \"invite_code invalid\",\n        \"then\": \"return 400 error code\"\n      },\n      {\n        \"if\": \"server error\",\n        \"then\": \"return 500 error code\"\n      }\n    ]\n  }\n}",
+    "llm_usage": {
+      "prompt_tokens": 594,
+      "completion_tokens": 587,
+      "total_tokens": 1181,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 82
+    }
+  },
+  "risk": {
+    "req_id": "R-001",
+    "likelihood": 4,
+    "impact": 4,
+    "complexity": 3,
+    "score": 11,
+    "priority": "high",
+    "rationale": [
+      "该接口包含必填 query 和可选 topk，参数组合存在多分支。",
+      "搜索链路依赖 embedding 与数据库，环境因素会放大风险。",
+      "论文搜索是用户主路径，失败对可用性影响较高。"
+    ]
+  },
+  "test_cases": [
+    {
+      "case_id": "TC-ECP-01",
+      "req_id": "R-001",
+      "technique": "ECP",
+      "name": "Valid registration with all correct inputs",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_0@example.com",
+        "password": "Abc12345",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 200,
+      "expected_status": "success",
+      "expected_data_rules": {
+        "exists:data.user": true
+      },
+      "priority": "medium",
+      "tags": [
+        "valid",
+        "ECP"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "32ec558e-157e-46a7-9c43-dadc607ca819:ECP:1|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-ECP-02",
+      "req_id": "R-001",
+      "technique": "ECP",
+      "name": "Missing email field",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "password": "Abc12345",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "missing email"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "missing",
+        "email"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "32ec558e-157e-46a7-9c43-dadc607ca819:ECP:2|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-ECP-03",
+      "req_id": "R-001",
+      "technique": "ECP",
+      "name": "Password too short (7 chars)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_2@example.com",
+        "password": "Abc1234",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid password"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "password",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "32ec558e-157e-46a7-9c43-dadc607ca819:ECP:3|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-ECP-04",
+      "req_id": "R-001",
+      "technique": "ECP",
+      "name": "Password missing uppercase",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_3@example.com",
+        "password": "abc12345",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid password"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "password",
+        "condition"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "32ec558e-157e-46a7-9c43-dadc607ca819:ECP:4|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-ECP-05",
+      "req_id": "R-001",
+      "technique": "ECP",
+      "name": "Invite code too short (5 chars)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_4@example.com",
+        "password": "Abc12345",
+        "invite_code": "A1b2C"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid invite_code"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "invite_code",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "32ec558e-157e-46a7-9c43-dadc607ca819:ECP:5|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-ECP-06",
+      "req_id": "R-001",
+      "technique": "ECP",
+      "name": "Invite code with special character",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_5@example.com",
+        "password": "Abc12345",
+        "invite_code": "A1b2C@"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid invite_code"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "invite_code",
+        "condition"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "32ec558e-157e-46a7-9c43-dadc607ca819:ECP:6|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-BVA-01",
+      "req_id": "R-001",
+      "technique": "BVA",
+      "name": "password_boundary_lower(7)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "test_6@example.com",
+        "password": "Abc1234",
+        "invite_code": "Abc123"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid password"
+      },
+      "priority": "medium",
+      "tags": [
+        "BVA",
+        "password",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3b0f29e3-aaf5-4d6b-a540-0d114994048f:BVA:1|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-BVA-02",
+      "req_id": "R-001",
+      "technique": "BVA",
+      "name": "password_boundary_exact(8)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "test_7@example.com",
+        "password": "Abc12345",
+        "invite_code": "Abc123"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 200,
+      "expected_status": "success",
+      "expected_data_rules": {
+        "exists:data.user": true
+      },
+      "priority": "medium",
+      "tags": [
+        "BVA",
+        "password",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3b0f29e3-aaf5-4d6b-a540-0d114994048f:BVA:2|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-BVA-03",
+      "req_id": "R-001",
+      "technique": "BVA",
+      "name": "password_boundary_upper(9)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "test_8@example.com",
+        "password": "Abc123456",
+        "invite_code": "Abc123"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 200,
+      "expected_status": "success",
+      "expected_data_rules": {
+        "exists:data.user": true
+      },
+      "priority": "medium",
+      "tags": [
+        "BVA",
+        "password",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3b0f29e3-aaf5-4d6b-a540-0d114994048f:BVA:3|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-BVA-04",
+      "req_id": "R-001",
+      "technique": "BVA",
+      "name": "invite_code_boundary_lower(5)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "test_9@example.com",
+        "password": "Abc12345",
+        "invite_code": "Abc12"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid invite_code"
+      },
+      "priority": "medium",
+      "tags": [
+        "BVA",
+        "invite_code",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3b0f29e3-aaf5-4d6b-a540-0d114994048f:BVA:4|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-BVA-05",
+      "req_id": "R-001",
+      "technique": "BVA",
+      "name": "invite_code_boundary_exact(6)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "test_10@example.com",
+        "password": "Abc12345",
+        "invite_code": "Abc123"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 200,
+      "expected_status": "success",
+      "expected_data_rules": {
+        "exists:data.user": true
+      },
+      "priority": "medium",
+      "tags": [
+        "BVA",
+        "invite_code",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3b0f29e3-aaf5-4d6b-a540-0d114994048f:BVA:5|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-BVA-06",
+      "req_id": "R-001",
+      "technique": "BVA",
+      "name": "invite_code_boundary_upper(7)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "test_11@example.com",
+        "password": "Abc12345",
+        "invite_code": "Abc1234"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid invite_code"
+      },
+      "priority": "medium",
+      "tags": [
+        "BVA",
+        "invite_code",
+        "boundary"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3b0f29e3-aaf5-4d6b-a540-0d114994048f:BVA:6|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-01",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "All valid inputs",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_12@example.com",
+        "password": "Abc12345",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 200,
+      "expected_status": "success",
+      "expected_data_rules": {
+        "exists:data.user": true
+      },
+      "priority": "medium",
+      "tags": [
+        "valid",
+        "success"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:1|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-02",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "Invalid password (too short)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_13@example.com",
+        "password": "Ab1",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid password"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "password",
+        "400"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:2|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-03",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "Invalid password (missing uppercase)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_14@example.com",
+        "password": "abc12345",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid password"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "password",
+        "400"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:3|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-04",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "Invalid invite_code (too short)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_15@example.com",
+        "password": "Abc12345",
+        "invite_code": "A1b2"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid invite_code"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "invite_code",
+        "400"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:4|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-05",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "Invalid invite_code (special char)",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_16@example.com",
+        "password": "Abc12345",
+        "invite_code": "A1b2@#"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid invite_code"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "invite_code",
+        "400"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:5|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-06",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "Server error simulation",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_17@example.com",
+        "password": "simulate_server_error",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 500,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "server error"
+      },
+      "priority": "medium",
+      "tags": [
+        "server_error",
+        "500"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:6|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-07",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "Both password and invite_code invalid",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "email": "user_18@example.com",
+        "password": "short",
+        "invite_code": "short"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "invalid password"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "password",
+        "invite_code",
+        "400"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:7|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    },
+    {
+      "case_id": "TC-DT-08",
+      "req_id": "R-001",
+      "technique": "DecisionTable",
+      "name": "Missing email field",
+      "method": "POST",
+      "endpoint_template": "/auth/register",
+      "path": "/auth/register",
+      "path_params": {},
+      "query_params": {},
+      "body": {
+        "password": "Abc12345",
+        "invite_code": "A1b2C3"
+      },
+      "headers": {},
+      "input_params": {},
+      "expected_http": 400,
+      "expected_status": "error",
+      "expected_data_rules": {
+        "json_path:data.error": "missing email"
+      },
+      "priority": "medium",
+      "tags": [
+        "invalid",
+        "email",
+        "400"
+      ],
+      "generation_source": "llm",
+      "llm_trace_id": "3bcb037f-3686-4616-984b-3776c156d0c5:DT:8|a1489027-9e0d-48cb-88c1-a3ce11a81328:ORACLE"
+    }
+  ]
+}

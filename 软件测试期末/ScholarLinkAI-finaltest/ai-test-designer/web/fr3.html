@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FR 3.0 黑盒测试交互式生成</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", "PingFang SC", sans-serif; background: #f0f2f5; color: #222; }
+
+    header {
+      background: #1a56db; color: #fff; padding: 16px 32px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 600; }
+    header a { color: #bee3f8; font-size: .85rem; text-decoration: none; margin-left: auto; }
+
+    .container { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+
+    /* step indicator */
+    .steps { display: flex; gap: 0; margin-bottom: 28px; }
+    .step {
+      flex: 1; text-align: center; padding: 10px 4px;
+      background: #e2e8f0; font-size: .8rem; color: #718096;
+      border-right: 2px solid #fff; cursor: default;
+      transition: background .2s;
+    }
+    .step:last-child { border-right: none; }
+    .step.active { background: #1a56db; color: #fff; font-weight: 600; }
+    .step.done { background: #38a169; color: #fff; }
+
+    /* panels */
+    .panel { background: #fff; border-radius: 10px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .panel h2 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: #2d3748; }
+
+    /* form controls */
+    label { display: block; font-size: .85rem; margin-bottom: 4px; color: #4a5568; }
+    input[type=text], textarea, select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 6px;
+      font-size: .875rem; outline: none; transition: border-color .2s;
+    }
+    input[type=text]:focus, textarea:focus, select:focus { border-color: #1a56db; }
+    textarea { resize: vertical; min-height: 90px; }
+    .form-row { margin-bottom: 12px; }
+
+    /* buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 18px; border: none; border-radius: 6px;
+      font-size: .875rem; cursor: pointer; font-weight: 500; transition: opacity .15s;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: #1a56db; color: #fff; }
+    .btn-success { background: #38a169; color: #fff; }
+    .btn-danger  { background: #e53e3e; color: #fff; }
+    .btn-outline { background: #fff; color: #1a56db; border: 1px solid #1a56db; }
+    .btn-sm { padding: 4px 10px; font-size: .8rem; }
+
+    /* table */
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th { background: #edf2f7; padding: 8px 10px; text-align: left; font-weight: 600; color: #4a5568; border-bottom: 2px solid #e2e8f0; }
+    td { padding: 8px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: top; }
+    tr:hover td { background: #f7fafc; }
+
+    /* badges */
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600;
+    }
+    .badge-valid     { background: #c6f6d5; color: #276749; }
+    .badge-invalid   { background: #fed7d7; color: #9b2c2c; }
+    .badge-boundary  { background: #bee3f8; color: #2b6cb0; }
+    .badge-condition { background: #e9d8fd; color: #553c9a; }
+    .badge-ECP       { background: #c6f6d5; color: #276749; }
+    .badge-BVA       { background: #bee3f8; color: #2b6cb0; }
+    .badge-DecisionTable { background: #fefcbf; color: #744210; }
+    .badge-manual    { background: #fed7d7; color: #9b2c2c; }
+
+    /* notification */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; max-width: 320px;
+      padding: 12px 18px; border-radius: 8px; font-size: .875rem;
+      color: #fff; background: #2d3748; box-shadow: 0 4px 12px rgba(0,0,0,.2);
+      opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9999;
+    }
+    #toast.show { opacity: 1; }
+    #toast.error { background: #c53030; }
+    #toast.success { background: #276749; }
+
+    /* loading spinner */
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+
+    /* stats bar */
+    .stats-bar { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+    .stat-item { background: #edf2f7; border-radius: 8px; padding: 8px 16px; text-align: center; }
+    .stat-item .val { font-size: 1.4rem; font-weight: 700; color: #1a56db; }
+    .stat-item .lbl { font-size: .75rem; color: #718096; }
+
+    /* inline edit */
+    .editable { cursor: pointer; border-bottom: 1px dashed #cbd5e0; }
+    .editable:hover { border-color: #1a56db; color: #1a56db; }
+
+    /* modal */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center; z-index: 1000;
+    }
+    .modal {
+      background: #fff; border-radius: 10px; padding: 28px; width: 540px; max-width: 95vw;
+      box-shadow: 0 8px 32px rgba(0,0,0,.18);
+    }
+    .modal h3 { margin-bottom: 16px; font-size: 1rem; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>🧪</span>
+  <h1>FR 3.0 黑盒测试 — 交互式用例生成</h1>
+  <a href="/">← 返回主页</a>
+</header>
+
+<div class="container">
+
+  <!-- Step Indicator -->
+  <div class="steps">
+    <div class="step active" id="s1">① 输入需求</div>
+    <div class="step" id="s2">② 确认覆盖项</div>
+    <div class="step" id="s3">③ 生成 &amp; 编辑用例</div>
+    <div class="step" id="s4">④ 确认提交</div>
+  </div>
+
+  <!-- ===== STEP 1: 输入需求 ===== -->
+  <div class="panel" id="panel-step1">
+    <h2>Step 1 · 输入需求</h2>
+
+    <div class="form-row">
+      <label>输入方式</label>
+      <select id="source-type">
+        <option value="manual">手动输入（直接粘贴需求文本）</option>
+        <option value="text">上传文本文件（.txt / .md）</option>
+        <option value="csv">上传 CSV 文件</option>
+      </select>
+    </div>
+
+    <div class="form-row" id="row-manual">
+      <label>需求文本</label>
+      <textarea id="manual-text" placeholder="粘贴需求原文，例如：R-PAPER-LIST：系统需提供分页查询论文接口..."></textarea>
+    </div>
+
+    <div class="form-row hidden" id="row-file">
+      <label>上传文件</label>
+      <input type="file" id="file-input" accept=".txt,.md,.csv" />
+    </div>
+
+    <div class="form-row">
+      <label>LLM 服务地址（可选，留空用默认）</label>
+      <input type="text" id="llm-base-url" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" />
+    </div>
+    <div class="form-row">
+      <label>LLM 模型（可选）</label>
+      <input type="text" id="llm-model" placeholder="qwen-plus" />
+    </div>
+
+    <button class="btn btn-primary" id="btn-init">
+      <span id="init-spinner" class="spinner hidden"></span>
+      解析需求 &amp; 生成覆盖项 →
+    </button>
+  </div>
+
+  <!-- ===== STEP 2: 覆盖项 ===== -->
+  <div class="panel hidden" id="panel-step2">
+    <h2>Step 2 · 确认覆盖项
+      <span style="font-weight:400;font-size:.85rem;color:#718096;margin-left:8px;">
+        系统自动识别，支持增删改
+      </span>
+    </h2>
+
+    <div id="req-info" style="background:#edf2f7;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.85rem;color:#4a5568;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong id="req-info-title"></strong>
+        <span id="req-info-endpoint" style="color:#1a56db;font-family:monospace;"></span>
+        <button class="btn btn-outline btn-sm" onclick="showEndpointEditor()" style="margin-left:4px;">✏️ 修改端点</button>
+      </div>
+      <div id="req-info-detail" style="color:#718096;"></div>
+    </div>
+    <!-- 端点编辑弹窗 -->
+    <div class="overlay hidden" id="modal-endpoint">
+      <div class="modal" style="max-width:480px;">
+        <h3>修改 API 端点</h3>
+        <div class="form-row">
+          <label>HTTP 方法</label>
+          <select id="edit-method">
+            <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>端点路径</label>
+          <input type="text" id="edit-endpoint" placeholder="/users/login" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="hideEndpointEditor()">取消</button>
+          <button class="btn btn-primary" onclick="saveEndpoint()">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <table id="coverage-table">
+      <thead>
+        <tr>
+          <th style="width:22%">字段 / 条件</th>
+          <th style="width:18%">覆盖维度</th>
+          <th>描述</th>
+          <th style="width:80px">来源</th>
+          <th style="width:100px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="coverage-tbody"></tbody>
+    </table>
+
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" id="btn-add-coverage">＋ 新增覆盖项</button>
+      <button class="btn btn-primary" id="btn-generate" style="margin-left:auto;">
+        <span id="gen-spinner" class="spinner hidden"></span>
+        确认覆盖项并生成用例 →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 3: 用例编辑 ===== -->
+  <div class="panel hidden" id="panel-step3">
+    <h2>Step 3 · 测试用例 — 查看 &amp; 编辑</h2>
+
+    <div class="stats-bar" id="cases-stats"></div>
+
+    <div style="margin:14px 0;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" id="btn-add-case">＋ 手动新增用例</button>
+      <button class="btn btn-outline btn-sm" id="btn-regenerate">↻ 重新生成（按当前覆盖项）</button>
+    </div>
+
+    <table id="cases-table">
+      <thead>
+        <tr>
+          <th style="width:110px">用例 ID</th>
+          <th style="width:90px">技术</th>
+          <th>名称</th>
+          <th style="width:160px">请求路径</th>
+          <th style="width:200px">请求参数（query）</th>
+          <th style="width:80px">来源</th>
+          <th style="width:110px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="cases-tbody"></tbody>
+    </table>
+
+    <div style="margin-top:18px;">
+      <button class="btn btn-success" id="btn-confirm">
+        <span id="confirm-spinner" class="spinner hidden"></span>
+        ✓ 确认最终用例并提交
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 4: 结果 ===== -->
+  <div class="panel hidden" id="panel-step4">
+    <h2>Step 4 · 提交结果</h2>
+    <div id="result-content"></div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ===== Modal: 新增/编辑覆盖项 ===== -->
+<div class="overlay hidden" id="modal-coverage">
+  <div class="modal">
+    <h3 id="modal-cov-title">新增覆盖项</h3>
+    <div class="form-row">
+      <label>字段 / 条件</label>
+      <input type="text" id="cov-field" placeholder="如：page, condition_1" />
+    </div>
+    <div class="form-row">
+      <label>覆盖维度</label>
+      <select id="cov-dimension">
+        <option value="valid_class">valid_class（有效类）</option>
+        <option value="invalid_class">invalid_class（无效类）</option>
+        <option value="boundary">boundary（边界值）</option>
+        <option value="condition">condition（条件组合）</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>描述</label>
+      <textarea id="cov-desc" rows="3" placeholder="填写覆盖项说明"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btn-modal-cov-cancel">取消</button>
+      <button class="btn btn-primary" id="btn-modal-cov-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: 新增/编辑用例 ===== -->
+<div class="overlay hidden" id="modal-case">
+  <div class="modal">
+    <h3 id="modal-case-title">新增用例</h3>
+    <div class="form-row">
+      <label>用例名称</label>
+      <input type="text" id="case-name" placeholder="如：page=-1 无效边界" />
+    </div>
+    <div class="form-row">
+      <label>技术类型</label>
+      <select id="case-technique">
+        <option value="ECP">ECP（等价类）</option>
+        <option value="BVA">BVA（边界值）</option>
+        <option value="DecisionTable">DecisionTable（判定表）</option>
+        <option value="Manual">Manual（手动）</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>HTTP 方法</label>
+      <select id="case-method">
+        <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>请求路径（覆盖 endpoint_template）</label>
+      <input type="text" id="case-path" placeholder="/users/login" />
+    </div>
+    <div class="form-row">
+      <label>请求参数（JSON 格式）</label>
+      <textarea id="case-query" rows="3" placeholder='{"page": -1, "page_size": 10}'></textarea>
+    </div>
+    <div class="form-row">
+      <label>预期 HTTP 状态码</label>
+      <input type="text" id="case-expected-http" placeholder="200 / 400 / 404 ..." />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btn-modal-case-cancel">取消</button>
+      <button class="btn btn-primary" id="btn-modal-case-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// State
+// ============================================================
+let SESSION_ID = null;
+let _editCovId = null;   // null = add mode, string = edit mode
+let _editCaseId = null;
+
+const API = '';  // same-origin
+
+// ============================================================
+// Utilities
+// ============================================================
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 3200);
+}
+
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('s' + i);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+}
+
+function showPanel(id) {
+  ['panel-step1','panel-step2','panel-step3','panel-step4'].forEach(p => {
+    document.getElementById(p).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function spinning(spinnerId, btnId, on) {
+  document.getElementById(spinnerId).classList.toggle('hidden', !on);
+  document.getElementById(btnId).disabled = on;
+}
+
+function dimBadge(dim) {
+  const map = { valid_class:'valid', invalid_class:'invalid', boundary:'boundary', condition:'condition' };
+  const cls = map[dim] || 'boundary';
+  return `<span class="badge badge-${cls}">${dim}</span>`;
+}
+
+function techBadge(tech) {
+  return `<span class="badge badge-${tech}">${tech}</span>`;
+}
+
+
+
+
+// ============================================================
+// Step 1 – source type toggle
+// ============================================================
+document.getElementById('source-type').addEventListener('change', function() {
+  document.getElementById('row-manual').classList.toggle('hidden', this.value !== 'manual');
+  document.getElementById('row-file').classList.toggle('hidden', this.value === 'manual');
+});
+
+// ============================================================
+// Step 1 – Init session
+// ============================================================
+document.getElementById('btn-init').addEventListener('click', async () => {
+  const sourceType = document.getElementById('source-type').value;
+  const llmBase = document.getElementById('llm-base-url').value.trim();
+  const llmModel = document.getElementById('llm-model').value.trim();
+
+  const fd = new FormData();
+  fd.append('source_type', sourceType);
+  if (llmBase) fd.append('llm_base_url', llmBase);
+  if (llmModel) fd.append('llm_model', llmModel);
+
+  if (sourceType === 'manual') {
+    const txt = document.getElementById('manual-text').value.trim();
+    if (!txt) { toast('请输入需求文本', 'error'); return; }
+    fd.append('manual_text', txt);
+  } else {
+    const file = document.getElementById('file-input').files[0];
+    if (!file) { toast('请选择文件', 'error'); return; }
+    fd.append('file', file);
+  }
+
+  spinning('init-spinner', 'btn-init', true);
+  try {
+    const res = await fetch(`${API}/api/fr3/session/init`, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+
+    SESSION_ID = data.session_id;
+    renderReqInfo(data.requirement);
+    renderCoverageTable(data.coverage_items);
+    setStep(2);
+    showPanel('panel-step2');
+    toast('需求解析成功，请确认覆盖项', 'success');
+  } catch(e) {
+    toast('解析失败：' + e.message, 'error');
+  } finally {
+    spinning('init-spinner', 'btn-init', false);
+  }
+});
+
+function renderReqInfo(req) {
+  const sf = req.structured_fields || {};
+  const fields = (sf.input_fields || []).map(f => f.name).join(', ') || '—';
+  const ranges = (sf.data_ranges || []).map(r => `${r.field}:${r.rule}`).join('; ') || '—';
+  document.getElementById('req-info-title').textContent =
+    `${req.req_id}：${req.title}  |  输入字段：${fields}  |  范围规则：${ranges}`;
+  document.getElementById('req-info-endpoint').textContent =
+    `${req.method || 'POST'} ${req.endpoint_template || '（未设置）'}`;
+  document.getElementById('edit-method').value = req.method || 'POST';
+  document.getElementById('edit-endpoint').value = req.endpoint_template || '';
+}
+
+// ============================================================
+// Endpoint editor
+// ============================================================
+function showEndpointEditor() {
+  document.getElementById('modal-endpoint').classList.remove('hidden');
+}
+function hideEndpointEditor() {
+  document.getElementById('modal-endpoint').classList.add('hidden');
+}
+
+async function saveEndpoint() {
+  const method = document.getElementById('edit-method').value.trim();
+  const endpoint = document.getElementById('edit-endpoint').value.trim();
+  if (!endpoint) { toast('端点路径不能为空', 'error'); return; }
+
+  try {
+    const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/requirement/update`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ method, endpoint_template: endpoint }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    // 更新页面显示
+    document.getElementById('req-info-endpoint').textContent = `${method} ${endpoint}`;
+    toast('端点已更新，请重新生成用例', 'success');
+    hideEndpointEditor();
+  } catch(e) {
+    toast('保存失败：' + e.message, 'error');
+  }
+}
+
+// ============================================================
+// Coverage table render
+// ============================================================
+function renderCoverageTable(items) {
+  const tbody = document.getElementById('coverage-tbody');
+  tbody.innerHTML = '';
+  items.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.id = 'cov-' + item.id;
+    tr.innerHTML = `
+      <td>${escHtml(item.field)}</td>
+      <td>${dimBadge(item.dimension)}</td>
+      <td>${escHtml(item.description)}</td>
+      <td><span class="badge" style="background:#edf2f7;color:#4a5568">${item.source}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="openEditCovModal('${item.id}','${escAttr(item.field)}','${escAttr(item.dimension)}','${escAttr(item.description)}')">编辑</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteCovItem('${item.id}')">删除</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+// Coverage CRUD
+// ============================================================
+document.getElementById('btn-add-coverage').addEventListener('click', () => {
+  _editCovId = null;
+  document.getElementById('modal-cov-title').textContent = '新增覆盖项';
+  document.getElementById('cov-field').value = '';
+  document.getElementById('cov-dimension').value = 'valid_class';
+  document.getElementById('cov-desc').value = '';
+  document.getElementById('modal-coverage').classList.remove('hidden');
+});
+
+function openEditCovModal(id, field, dim, desc) {
+  _editCovId = id;
+  document.getElementById('modal-cov-title').textContent = '编辑覆盖项';
+  document.getElementById('cov-field').value = field;
+  document.getElementById('cov-dimension').value = dim;
+  document.getElementById('cov-desc').value = desc;
+  document.getElementById('modal-coverage').classList.remove('hidden');
+}
+
+document.getElementById('btn-modal-cov-cancel').addEventListener('click', () => {
+  document.getElementById('modal-coverage').classList.add('hidden');
+});
+
+document.getElementById('btn-modal-cov-save').addEventListener('click', async () => {
+  const field = document.getElementById('cov-field').value.trim();
+  const dim   = document.getElementById('cov-dimension').value;
+  const desc  = document.getElementById('cov-desc').value.trim();
+  if (!field || !desc) { toast('字段和描述不能为空', 'error'); return; }
+
+  try {
+    if (_editCovId) {
+      const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/coverage/${_editCovId}`, {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ field, dimension: dim, description: desc }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      // refresh full list
+      await refreshCoverage();
+      toast('覆盖项已更新', 'success');
+    } else {
+      const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/coverage`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ field, dimension: dim, description: desc, source: 'user' }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      await refreshCoverage();
+      toast('覆盖项已添加', 'success');
+    }
+    document.getElementById('modal-coverage').classList.add('hidden');
+  } catch(e) {
+    toast('操作失败：' + e.message, 'error');
+  }
+});
+
+async function deleteCovItem(id) {
+  if (!confirm('确定删除该覆盖项？')) return;
+  try {
+    const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/coverage/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    document.getElementById('cov-' + id)?.remove();
+    toast('已删除', 'success');
+  } catch(e) {
+    toast('删除失败：' + e.message, 'error');
+  }
+}
+
+async function refreshCoverage() {
+  const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/coverage`);
+  const data = await res.json();
+  if (data.ok) renderCoverageTable(data.coverage_items);
+}
+
+// ============================================================
+// Step 2 → Step 3: Generate cases
+// ============================================================
+document.getElementById('btn-generate').addEventListener('click', generateCases);
+document.getElementById('btn-regenerate').addEventListener('click', generateCases);
+
+async function generateCases() {
+  spinning('gen-spinner', 'btn-generate', true);
+  const regenBtn = document.getElementById('btn-regenerate');
+  if (regenBtn) regenBtn.disabled = true;
+  try {
+    const fd = new FormData();
+    const llmBase = document.getElementById('llm-base-url').value.trim();
+    const llmModel = document.getElementById('llm-model').value.trim();
+    if (llmBase) fd.append('llm_base_url', llmBase);
+    if (llmModel) fd.append('llm_model', llmModel);
+
+    const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/generate`, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+
+    renderCasesTable(data.cases);
+    renderCasesStats(data.cases);
+    setStep(3);
+    showPanel('panel-step3');
+    // keep step2 visible above
+    document.getElementById('panel-step2').classList.remove('hidden');
+    toast(`已生成 ${data.total_cases} 条用例`, 'success');
+  } catch(e) {
+    toast('生成失败：' + e.message, 'error');
+  } finally {
+    spinning('gen-spinner', 'btn-generate', false);
+    if (regenBtn) regenBtn.disabled = false;
+  }
+}
+
+// ============================================================
+// Cases table render
+// ============================================================
+function renderCasesTable(cases) {
+  const tbody = document.getElementById('cases-tbody');
+  tbody.innerHTML = '';
+  cases.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.id = 'case-' + c.case_id;
+    const src = c.generation_source === 'manual'
+      ? '<span class="badge badge-manual">手动</span>'
+      : '<span class="badge" style="background:#edf2f7;color:#555">LLM</span>';
+    // 显示 method + path，可编辑（点击后弹出编辑弹窗，path 字段会回填）
+    const method = c.method || 'POST';
+    const path   = c.path || '';
+    const pathDisplay = path
+      ? `<code style="font-size:.78rem">${escHtml(method)} ${escHtml(path)}</code>`
+      : '<span style="color:#a0aec0">（未设置）</span>';
+    tr.innerHTML = `
+      <td><code style="font-size:.8rem">${escHtml(c.case_id)}</code></td>
+      <td>${techBadge(c.technique)}</td>
+      <td>${escHtml(c.name)}</td>
+      <td>${pathDisplay}</td>
+      <td><code style="font-size:.78rem;white-space:pre-wrap;word-break:break-all">${escHtml(fmtParams(c))}</code></td>
+      <td>${src}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick='openEditCaseModal(${JSON.stringify(c)})'>编辑</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteCaseItem('${c.case_id}')">删除</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderCasesStats(cases) {
+  const by = {};
+  cases.forEach(c => { by[c.technique] = (by[c.technique] || 0) + 1; });
+  const bar = document.getElementById('cases-stats');
+  bar.innerHTML = `
+    <div class="stat-item"><div class="val">${cases.length}</div><div class="lbl">总用例数</div></div>
+    ${Object.entries(by).map(([t,n]) => `<div class="stat-item"><div class="val">${n}</div><div class="lbl">${t}</div></div>`).join('')}
+  `;
+}
+
+// ============================================================
+// Case CRUD
+// ============================================================
+document.getElementById('btn-add-case').addEventListener('click', () => {
+  _editCaseId = null;
+  document.getElementById('modal-case-title').textContent = '手动新增用例';
+  document.getElementById('case-name').value = '';
+  document.getElementById('case-technique').value = 'Manual';
+  document.getElementById('case-method').value = 'POST';
+  document.getElementById('case-path').value = '';
+  document.getElementById('case-query').value = '{}';
+  document.getElementById('case-expected-http').value = '';
+  document.getElementById('modal-case').classList.remove('hidden');
+});
+
+function openEditCaseModal(c) {
+  _editCaseId = c.case_id;
+  document.getElementById('modal-case-title').textContent = '编辑用例';
+  document.getElementById('case-name').value = c.name || '';
+  document.getElementById('case-technique').value = c.technique || 'ECP';
+  document.getElementById('case-method').value = c.method || 'POST';
+  document.getElementById('case-path').value = c.path || '';
+  document.getElementById('case-query').value = JSON.stringify(c.body || c.query_params || {}, null, 2);
+  document.getElementById('case-expected-http').value = c.expected_http || '';
+  document.getElementById('modal-case').classList.remove('hidden');
+}
+
+document.getElementById('btn-modal-case-cancel').addEventListener('click', () => {
+  document.getElementById('modal-case').classList.add('hidden');
+});
+
+document.getElementById('btn-modal-case-save').addEventListener('click', async () => {
+  const name     = document.getElementById('case-name').value.trim();
+  const tech     = document.getElementById('case-technique').value;
+  const method   = document.getElementById('case-method').value;
+  const pathVal  = document.getElementById('case-path').value.trim();
+  const queryRaw = document.getElementById('case-query').value.trim();
+  const expHttp  = document.getElementById('case-expected-http').value.trim();
+
+  if (!name) { toast('用例名称不能为空', 'error'); return; }
+  let body = {};
+  try { body = JSON.parse(queryRaw || '{}'); } catch { toast('请求参数不是合法 JSON', 'error'); return; }
+
+  const payload = {
+    name,
+    technique: tech,
+    method,
+    path: pathVal || undefined,   // 空字符串则不传，后端用 requirement 的 endpoint_template
+    body,
+    expected_http: expHttp ? parseInt(expHttp) : null
+  };
+
+  try {
+    if (_editCaseId) {
+      const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/cases/${_editCaseId}`, {
+        method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      toast('用例已更新', 'success');
+    } else {
+      const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/cases`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      toast('用例已添加', 'success');
+    }
+    // refresh cases
+    const r2 = await fetch(`${API}/api/fr3/session/${SESSION_ID}/cases`);
+    const d2 = await r2.json();
+    if (d2.ok) { renderCasesTable(d2.cases); renderCasesStats(d2.cases); }
+    document.getElementById('modal-case').classList.add('hidden');
+  } catch(e) {
+    toast('操作失败：' + e.message, 'error');
+  }
+});
+
+async function deleteCaseItem(caseId) {
+  if (!confirm('确定删除该用例？')) return;
+  try {
+    const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/cases/${caseId}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    document.getElementById('case-' + caseId)?.remove();
+    toast('已删除', 'success');
+  } catch(e) {
+    toast('删除失败：' + e.message, 'error');
+  }
+}
+
+// ============================================================
+// Step 3 → Step 4: Confirm & submit
+// ============================================================
+document.getElementById('btn-confirm').addEventListener('click', async () => {
+  if (!confirm('确认最终用例并提交执行？提交后将调用后端 API 执行测试。')) return;
+
+  spinning('confirm-spinner', 'btn-confirm', true);
+  try {
+    const fd = new FormData();
+    const llmBase = document.getElementById('llm-base-url').value.trim();
+    const llmModel = document.getElementById('llm-model').value.trim();
+    if (llmBase) fd.append('llm_base_url', llmBase);
+    if (llmModel) fd.append('llm_model', llmModel);
+
+    const res = await fetch(`${API}/api/fr3/session/${SESSION_ID}/confirm`, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+
+    renderResult(data);
+    setStep(4);
+    showPanel('panel-step4');
+    document.getElementById('panel-step2').classList.remove('hidden');
+    document.getElementById('panel-step3').classList.remove('hidden');
+    toast('提交成功！', 'success');
+  } catch(e) {
+    toast('提交失败：' + e.message, 'error');
+  } finally {
+    spinning('confirm-spinner', 'btn-confirm', false);
+  }
+});
+
+function renderResult(data) {
+  const passRate = (data.pass_rate * 100).toFixed(1);
+  const color = data.pass_rate >= 0.8 ? '#276749' : data.pass_rate >= 0.5 ? '#744210' : '#9b2c2c';
+  document.getElementById('result-content').innerHTML = `
+    <div class="stats-bar" style="margin-bottom:16px">
+      <div class="stat-item"><div class="val">${data.total_cases}</div><div class="lbl">总用例</div></div>
+      <div class="stat-item"><div class="val" style="color:#276749">${data.passed}</div><div class="lbl">通过</div></div>
+      <div class="stat-item"><div class="val" style="color:#9b2c2c">${data.failed}</div><div class="lbl">失败</div></div>
+      <div class="stat-item"><div class="val" style="color:${color}">${passRate}%</div><div class="lbl">通过率</div></div>
+      <div class="stat-item"><div class="val">${data.edit_stats.coverage_edit_count}</div><div class="lbl">覆盖项编辑次数</div></div>
+      <div class="stat-item"><div class="val">${data.edit_stats.case_edit_count}</div><div class="lbl">用例编辑次数</div></div>
+    </div>
+    <p style="font-size:.875rem;color:#4a5568;margin-bottom:8px">📁 输出文件：</p>
+    <ul style="font-size:.83rem;color:#2b6cb0;line-height:2">
+      ${Object.entries(data.exports).map(([k,v]) => `<li><b>${k}</b>：${escHtml(v)}</li>`).join('')}
+    </ul>
+    <p style="margin-top:16px;font-size:.85rem;color:#718096">
+      如需进一步修改，请回到 Step 2/3 编辑后重新提交。
+    </p>
+  `;
+}
+
+// ============================================================
+// Helpers
+// ============================================================
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s ?? '').replace(/'/g, "\\'").replace(/\n/g,' ');
+}
+
+// 格式化用例的请求参数，兼容多种字段名
+// to_dict() 输出的是扁平结构：body / query_params / path_params
+// 优先取非空的那个，GET 用 query_params，POST/PUT 用 body
+function fmtParams(c) {
+  // 1. 如果有嵌套 request 对象（LLM 原始 JSON 格式）
+  if (c.request && typeof c.request === 'object') {
+    const r = c.request;
+    const hasBody = r.body && Object.keys(r.body).length > 0;
+    const hasQuery = r.query_params && Object.keys(r.query_params).length > 0;
+    if (hasBody) return JSON.stringify(r.body, null, 2);
+    if (hasQuery) return JSON.stringify(r.query_params, null, 2);
+    return '{}';
+  }
+  // 2. 扁平结构（to_dict() 格式）：按非空优先取
+  const hasBody = c.body && Object.keys(c.body).length > 0;
+  const hasQuery = c.query_params && Object.keys(c.query_params).length > 0;
+  const hasInput = c.input_params && Object.keys(c.input_params).length > 0;
+  if (hasBody) return JSON.stringify(c.body, null, 2);
+  if (hasQuery) return JSON.stringify(c.query_params, null, 2);
+  if (hasInput) return JSON.stringify(c.input_params, null, 2);
+  return '{}';
+}
+</script>
+</body>
+</html>

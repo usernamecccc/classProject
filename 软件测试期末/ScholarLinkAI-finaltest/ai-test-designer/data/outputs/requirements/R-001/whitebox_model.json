@@ -1,0 +1,430 @@
+{
+  "req_id": "R-001",
+  "states": [
+    {
+      "id": "S_INIT",
+      "name": "初始状态",
+      "description": "请求未发起",
+      "is_initial": true,
+      "is_final": false
+    },
+    {
+      "id": "S_EMAIL_VALID",
+      "name": "email有效",
+      "description": "字段 email 输入合法（类型=string）",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_EMAIL_INVALID",
+      "name": "email无效",
+      "description": "字段 email 输入非法（缺失或类型错误）",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_PASSWORD_VALID",
+      "name": "password有效",
+      "description": "字段 password 输入合法（类型=string）",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_PASSWORD_INVALID",
+      "name": "password无效",
+      "description": "字段 password 输入非法（缺失或类型错误）",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_INVITE_CODE_VALID",
+      "name": "invite_code有效",
+      "description": "字段 invite_code 输入合法（类型=string）",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_INVITE_CODE_INVALID",
+      "name": "invite_code无效",
+      "description": "字段 invite_code 输入非法（缺失或类型错误）",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_PASSWORD_OK",
+      "name": "password在边界内",
+      "description": "字段 password 满足规则 length >= 8, contains uppercase, lowercase, digit",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_PASSWORD_VIOLATE",
+      "name": "password越界",
+      "description": "字段 password 违反规则 length >= 8, contains uppercase, lowercase, digit",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_INVITE_CODE_OK",
+      "name": "invite_code在边界内",
+      "description": "字段 invite_code 满足规则 length == 6, alphanumeric",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_INVITE_CODE_VIOLATE",
+      "name": "invite_code越界",
+      "description": "字段 invite_code 违反规则 length == 6, alphanumeric",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_COND_1_SUCCESS",
+      "name": "条件1成立",
+      "description": "return 400 error",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_COND_1_FAIL",
+      "name": "条件1不成立",
+      "description": "返回错误响应",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_COND_2_SUCCESS",
+      "name": "条件2成立",
+      "description": "return 400 error",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_COND_2_FAIL",
+      "name": "条件2不成立",
+      "description": "返回错误响应",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_COND_3_SUCCESS",
+      "name": "条件3成立",
+      "description": "return 500 error",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_COND_3_FAIL",
+      "name": "条件3不成立",
+      "description": "返回错误响应",
+      "is_initial": false,
+      "is_final": false
+    },
+    {
+      "id": "S_FINAL_SUCCESS",
+      "name": "测试通过",
+      "description": "响应符合预期",
+      "is_initial": false,
+      "is_final": true
+    },
+    {
+      "id": "S_FINAL_FAIL",
+      "name": "测试失败",
+      "description": "响应不符合预期",
+      "is_initial": false,
+      "is_final": true
+    }
+  ],
+  "events": [
+    {
+      "id": "E_EMAIL_VALID",
+      "name": "输入合法",
+      "field": "email",
+      "condition": "type(email) == string"
+    },
+    {
+      "id": "E_EMAIL_INVALID",
+      "name": "输入非法",
+      "field": "email",
+      "condition": "type(email) != string or missing"
+    },
+    {
+      "id": "E_PASSWORD_VALID",
+      "name": "输入合法",
+      "field": "password",
+      "condition": "type(password) == string"
+    },
+    {
+      "id": "E_PASSWORD_INVALID",
+      "name": "输入非法",
+      "field": "password",
+      "condition": "type(password) != string or missing"
+    },
+    {
+      "id": "E_INVITE_CODE_VALID",
+      "name": "输入合法",
+      "field": "invite_code",
+      "condition": "type(invite_code) == string"
+    },
+    {
+      "id": "E_INVITE_CODE_INVALID",
+      "name": "输入非法",
+      "field": "invite_code",
+      "condition": "type(invite_code) != string or missing"
+    },
+    {
+      "id": "E_PASSWORD_OK",
+      "name": "满足length >= 8,",
+      "field": "password",
+      "condition": "length >= 8, contains uppercase, lowercase, digit"
+    },
+    {
+      "id": "E_PASSWORD_VIOLATE",
+      "name": "违反length >= 8,",
+      "field": "password",
+      "condition": "not (length >= 8, contains uppercase, lowercase, digit)"
+    },
+    {
+      "id": "E_INVITE_CODE_OK",
+      "name": "满足length == 6,",
+      "field": "invite_code",
+      "condition": "length == 6, alphanumeric"
+    },
+    {
+      "id": "E_INVITE_CODE_VIOLATE",
+      "name": "违反length == 6,",
+      "field": "invite_code",
+      "condition": "not (length == 6, alphanumeric)"
+    },
+    {
+      "id": "E_COND_1",
+      "name": "条件1",
+      "field": "condition",
+      "condition": "password invalid"
+    },
+    {
+      "id": "E_COND_2",
+      "name": "条件2",
+      "field": "condition",
+      "condition": "invite_code invalid"
+    },
+    {
+      "id": "E_COND_3",
+      "name": "条件3",
+      "field": "condition",
+      "condition": "server error"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "fc34675e-1a1f-40d5-b835-4020378c83d3",
+      "from_state": "S_INIT",
+      "to_state": "S_EMAIL_VALID",
+      "event_id": "E_EMAIL_VALID",
+      "guard": "type(email) == string",
+      "action": ""
+    },
+    {
+      "id": "ca224837-4885-4d28-827a-f582706b6344",
+      "from_state": "S_INIT",
+      "to_state": "S_EMAIL_INVALID",
+      "event_id": "E_EMAIL_INVALID",
+      "guard": "not type(email) == string",
+      "action": ""
+    },
+    {
+      "id": "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+      "from_state": "S_EMAIL_VALID",
+      "to_state": "S_PASSWORD_VALID",
+      "event_id": "E_PASSWORD_VALID",
+      "guard": "type(password) == string",
+      "action": ""
+    },
+    {
+      "id": "b1aafac6-195f-409d-983a-63311826a29b",
+      "from_state": "S_EMAIL_VALID",
+      "to_state": "S_PASSWORD_INVALID",
+      "event_id": "E_PASSWORD_INVALID",
+      "guard": "not type(password) == string",
+      "action": ""
+    },
+    {
+      "id": "73e46022-a9f9-45b5-a357-504408456a69",
+      "from_state": "S_PASSWORD_VALID",
+      "to_state": "S_INVITE_CODE_VALID",
+      "event_id": "E_INVITE_CODE_VALID",
+      "guard": "type(invite_code) == string",
+      "action": ""
+    },
+    {
+      "id": "5de8f73d-cb0e-4867-b00b-6873f9de5e2c",
+      "from_state": "S_PASSWORD_VALID",
+      "to_state": "S_INVITE_CODE_INVALID",
+      "event_id": "E_INVITE_CODE_INVALID",
+      "guard": "not type(invite_code) == string",
+      "action": ""
+    },
+    {
+      "id": "291abe86-e37c-4b2c-b4d5-f3b34e748a4c",
+      "from_state": "S_PASSWORD_VALID",
+      "to_state": "S_PASSWORD_OK",
+      "event_id": "E_PASSWORD_OK",
+      "guard": "length >= 8, contains uppercase, lowercase, digit",
+      "action": ""
+    },
+    {
+      "id": "de094612-c76e-4906-b731-4308897f06bb",
+      "from_state": "S_PASSWORD_VALID",
+      "to_state": "S_PASSWORD_VIOLATE",
+      "event_id": "E_PASSWORD_VIOLATE",
+      "guard": "not (length >= 8, contains uppercase, lowercase, digit)",
+      "action": ""
+    },
+    {
+      "id": "52c25324-0afa-4b5f-b675-0c325a97fb1b",
+      "from_state": "S_INVITE_CODE_VALID",
+      "to_state": "S_INVITE_CODE_OK",
+      "event_id": "E_INVITE_CODE_OK",
+      "guard": "length == 6, alphanumeric",
+      "action": ""
+    },
+    {
+      "id": "47e5284d-eb5b-4e38-9458-f9d415c521fa",
+      "from_state": "S_INVITE_CODE_VALID",
+      "to_state": "S_INVITE_CODE_VIOLATE",
+      "event_id": "E_INVITE_CODE_VIOLATE",
+      "guard": "not (length == 6, alphanumeric)",
+      "action": ""
+    },
+    {
+      "id": "3e946cc2-de25-4bd4-a39a-b4b7e0139f09",
+      "from_state": "S_INVITE_CODE_VIOLATE",
+      "to_state": "S_COND_1_SUCCESS",
+      "event_id": "E_COND_1",
+      "guard": "password invalid",
+      "action": "return 400 error"
+    },
+    {
+      "id": "4ee99711-fde4-4d12-849c-26917ae6f141",
+      "from_state": "S_INVITE_CODE_VIOLATE",
+      "to_state": "S_COND_1_FAIL",
+      "event_id": "E_COND_1",
+      "guard": "not (password invalid)",
+      "action": "HTTP 4xx 错误"
+    },
+    {
+      "id": "bf591c84-fbc0-49ad-a047-9e94df07e431",
+      "from_state": "S_COND_1_FAIL",
+      "to_state": "S_COND_2_SUCCESS",
+      "event_id": "E_COND_2",
+      "guard": "invite_code invalid",
+      "action": "return 400 error"
+    },
+    {
+      "id": "66f635b8-24ff-4769-a09d-ab8feb02909b",
+      "from_state": "S_COND_1_FAIL",
+      "to_state": "S_COND_2_FAIL",
+      "event_id": "E_COND_2",
+      "guard": "not (invite_code invalid)",
+      "action": "HTTP 4xx 错误"
+    },
+    {
+      "id": "7e6b443d-3044-4b27-950d-5bdddc67495f",
+      "from_state": "S_COND_2_FAIL",
+      "to_state": "S_COND_3_SUCCESS",
+      "event_id": "E_COND_3",
+      "guard": "server error",
+      "action": "return 500 error"
+    },
+    {
+      "id": "d4184e11-6b82-4dda-8af7-19237a78f1f6",
+      "from_state": "S_COND_2_FAIL",
+      "to_state": "S_COND_3_FAIL",
+      "event_id": "E_COND_3",
+      "guard": "not (server error)",
+      "action": "HTTP 4xx 错误"
+    },
+    {
+      "id": "ccd7254f-6414-418c-8290-de636f5e9ef9",
+      "from_state": "S_COND_1_SUCCESS",
+      "to_state": "S_FINAL_SUCCESS",
+      "event_id": "",
+      "guard": "",
+      "action": "比对预期与实际"
+    },
+    {
+      "id": "79da945a-1374-48dd-bc67-5ac18097c6a7",
+      "from_state": "S_COND_1_FAIL",
+      "to_state": "S_FINAL_FAIL",
+      "event_id": "",
+      "guard": "",
+      "action": "比对预期与实际"
+    },
+    {
+      "id": "85db6a69-f3cb-45f3-84ea-70db6ed0b266",
+      "from_state": "S_COND_2_SUCCESS",
+      "to_state": "S_FINAL_SUCCESS",
+      "event_id": "",
+      "guard": "",
+      "action": "比对预期与实际"
+    },
+    {
+      "id": "aeff0d10-e839-42e2-a263-a49eea9c8e5a",
+      "from_state": "S_COND_2_FAIL",
+      "to_state": "S_FINAL_FAIL",
+      "event_id": "",
+      "guard": "",
+      "action": "比对预期与实际"
+    },
+    {
+      "id": "57674568-dd62-43bc-8cba-41a5f76783fc",
+      "from_state": "S_COND_3_SUCCESS",
+      "to_state": "S_FINAL_SUCCESS",
+      "event_id": "",
+      "guard": "",
+      "action": "比对预期与实际"
+    },
+    {
+      "id": "6acb3dba-ac5c-4488-a95f-86bd75489999",
+      "from_state": "S_COND_3_FAIL",
+      "to_state": "S_FINAL_FAIL",
+      "event_id": "",
+      "guard": "",
+      "action": "比对预期与实际"
+    }
+  ],
+  "coverage_hints": {
+    "state_count": 19,
+    "transition_count": 22,
+    "event_count": 13,
+    "input_fields": [
+      "email",
+      "password",
+      "invite_code"
+    ],
+    "data_ranges": [
+      {
+        "field": "password",
+        "rule": "length >= 8, contains uppercase, lowercase, digit"
+      },
+      {
+        "field": "invite_code",
+        "rule": "length == 6, alphanumeric"
+      }
+    ],
+    "conditions": [
+      {
+        "if": "password invalid",
+        "then": "return 400 error"
+      },
+      {
+        "if": "invite_code invalid",
+        "then": "return 400 error"
+      },
+      {
+        "if": "server error",
+        "then": "return 500 error"
+      }
+    ]
+  }
+}

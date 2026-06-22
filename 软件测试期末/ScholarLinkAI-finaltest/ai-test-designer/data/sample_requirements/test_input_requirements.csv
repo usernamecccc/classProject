@@ -1,0 +1,2 @@
+raw_text
+"R-PAPER-LIST 标题：分页获取论文列表 接口：GET /papers/list 需求：支持 page 与 page_size 两个 query 参数，二者必须为正整数。若 page<=0 或 page_size<=0 则返回 HTTP 400 + status=error；参数合法时返回 HTTP 200 + status=success，data 包含 papers 和 pagination。"

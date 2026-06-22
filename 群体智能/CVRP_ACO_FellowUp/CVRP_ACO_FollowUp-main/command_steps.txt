@@ -1,0 +1,19 @@
+Run commands
+
+1. Create venv
+python -m venv .venv
+
+2. Install requirements
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+3. Prepare demo data
+.\.venv\Scripts\python.exe website\utils.py prepare_demo db_path=instance/vrp_db.db
+
+4. Run ACO once from terminal
+.\.venv\Scripts\python.exe website\cdvrp.py run_aco dvrp_id=demo_route in_file=data/demo_input.csv db_path=instance/vrp_db.db origin=DEPOT_SH max_pall=22 max_lbs=38000 n_ants=35 n_iterations=120 alpha=1 beta=3 evaporation_rate=0.35 Q=120 seed=2026 overwrite=true
+
+5. Launch web app
+.\.venv\Scripts\python.exe main.py
+
+6. Open in browser
+http://127.0.0.1:5000/

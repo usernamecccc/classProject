@@ -1,0 +1,325 @@
+{
+  "req_id": "R-001",
+  "criterion": "transition_coverage",
+  "sequences": [
+    {
+      "sequence_id": "WBS-001",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_PASSWORD_OK"
+      ],
+      "covered_states": [
+        "S_PASSWORD_VALID",
+        "S_PASSWORD_OK",
+        "S_EMAIL_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "291abe86-e37c-4b2c-b4d5-f3b34e748a4c"
+      ],
+      "description": "覆盖迁移 291abe86-e37c-4b2c-b4d5-f3b34e748a4c"
+    },
+    {
+      "sequence_id": "WBS-004",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_INVITE_CODE_OK"
+      ],
+      "covered_states": [
+        "S_INVITE_CODE_OK",
+        "S_EMAIL_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_PASSWORD_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "52c25324-0afa-4b5f-b675-0c325a97fb1b",
+        "73e46022-a9f9-45b5-a357-504408456a69"
+      ],
+      "description": "覆盖迁移 52c25324-0afa-4b5f-b675-0c325a97fb1b"
+    },
+    {
+      "sequence_id": "WBS-005",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_INVITE_CODE_VIOLATE",
+        "S_COND_1_FAIL",
+        "S_COND_2_FAIL",
+        "S_COND_3_SUCCESS",
+        "S_FINAL_SUCCESS"
+      ],
+      "covered_states": [
+        "S_EMAIL_VALID",
+        "S_COND_1_FAIL",
+        "S_FINAL_SUCCESS",
+        "S_COND_2_FAIL",
+        "S_COND_3_SUCCESS",
+        "S_INVITE_CODE_VIOLATE",
+        "S_INVITE_CODE_VALID",
+        "S_PASSWORD_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "66f635b8-24ff-4769-a09d-ab8feb02909b",
+        "47e5284d-eb5b-4e38-9458-f9d415c521fa",
+        "7e6b443d-3044-4b27-950d-5bdddc67495f",
+        "57674568-dd62-43bc-8cba-41a5f76783fc",
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "4ee99711-fde4-4d12-849c-26917ae6f141",
+        "73e46022-a9f9-45b5-a357-504408456a69"
+      ],
+      "description": "覆盖迁移 57674568-dd62-43bc-8cba-41a5f76783fc"
+    },
+    {
+      "sequence_id": "WBS-006",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_INVALID"
+      ],
+      "covered_states": [
+        "S_INVITE_CODE_INVALID",
+        "S_PASSWORD_VALID",
+        "S_EMAIL_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "5de8f73d-cb0e-4867-b00b-6873f9de5e2c",
+        "fc34675e-1a1f-40d5-b835-4020378c83d3"
+      ],
+      "description": "覆盖迁移 5de8f73d-cb0e-4867-b00b-6873f9de5e2c"
+    },
+    {
+      "sequence_id": "WBS-007",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_INVITE_CODE_VIOLATE",
+        "S_COND_1_FAIL",
+        "S_COND_2_FAIL",
+        "S_COND_3_FAIL",
+        "S_FINAL_FAIL"
+      ],
+      "covered_states": [
+        "S_EMAIL_VALID",
+        "S_COND_1_FAIL",
+        "S_COND_3_FAIL",
+        "S_COND_2_FAIL",
+        "S_FINAL_FAIL",
+        "S_INVITE_CODE_VIOLATE",
+        "S_INVITE_CODE_VALID",
+        "S_PASSWORD_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "66f635b8-24ff-4769-a09d-ab8feb02909b",
+        "47e5284d-eb5b-4e38-9458-f9d415c521fa",
+        "d4184e11-6b82-4dda-8af7-19237a78f1f6",
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "4ee99711-fde4-4d12-849c-26917ae6f141",
+        "73e46022-a9f9-45b5-a357-504408456a69",
+        "6acb3dba-ac5c-4488-a95f-86bd75489999"
+      ],
+      "description": "覆盖迁移 6acb3dba-ac5c-4488-a95f-86bd75489999"
+    },
+    {
+      "sequence_id": "WBS-008",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_INVITE_CODE_VIOLATE",
+        "S_COND_1_FAIL",
+        "S_FINAL_FAIL"
+      ],
+      "covered_states": [
+        "S_EMAIL_VALID",
+        "S_COND_1_FAIL",
+        "S_FINAL_FAIL",
+        "S_INVITE_CODE_VIOLATE",
+        "S_INVITE_CODE_VALID",
+        "S_PASSWORD_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "47e5284d-eb5b-4e38-9458-f9d415c521fa",
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "4ee99711-fde4-4d12-849c-26917ae6f141",
+        "73e46022-a9f9-45b5-a357-504408456a69",
+        "79da945a-1374-48dd-bc67-5ac18097c6a7"
+      ],
+      "description": "覆盖迁移 79da945a-1374-48dd-bc67-5ac18097c6a7 | 合并 WBS-003"
+    },
+    {
+      "sequence_id": "WBS-009",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_INVITE_CODE_VIOLATE",
+        "S_COND_1_FAIL",
+        "S_COND_2_SUCCESS",
+        "S_FINAL_SUCCESS"
+      ],
+      "covered_states": [
+        "S_EMAIL_VALID",
+        "S_COND_1_FAIL",
+        "S_FINAL_SUCCESS",
+        "S_COND_2_SUCCESS",
+        "S_INVITE_CODE_VIOLATE",
+        "S_INVITE_CODE_VALID",
+        "S_PASSWORD_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "47e5284d-eb5b-4e38-9458-f9d415c521fa",
+        "bf591c84-fbc0-49ad-a047-9e94df07e431",
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "4ee99711-fde4-4d12-849c-26917ae6f141",
+        "73e46022-a9f9-45b5-a357-504408456a69",
+        "85db6a69-f3cb-45f3-84ea-70db6ed0b266"
+      ],
+      "description": "覆盖迁移 85db6a69-f3cb-45f3-84ea-70db6ed0b266"
+    },
+    {
+      "sequence_id": "WBS-010",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_INVITE_CODE_VIOLATE",
+        "S_COND_1_FAIL",
+        "S_COND_2_FAIL",
+        "S_FINAL_FAIL"
+      ],
+      "covered_states": [
+        "S_EMAIL_VALID",
+        "S_COND_1_FAIL",
+        "S_COND_2_FAIL",
+        "S_FINAL_FAIL",
+        "S_INVITE_CODE_VIOLATE",
+        "S_INVITE_CODE_VALID",
+        "S_PASSWORD_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "66f635b8-24ff-4769-a09d-ab8feb02909b",
+        "47e5284d-eb5b-4e38-9458-f9d415c521fa",
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "4ee99711-fde4-4d12-849c-26917ae6f141",
+        "73e46022-a9f9-45b5-a357-504408456a69",
+        "aeff0d10-e839-42e2-a263-a49eea9c8e5a"
+      ],
+      "description": "覆盖迁移 aeff0d10-e839-42e2-a263-a49eea9c8e5a"
+    },
+    {
+      "sequence_id": "WBS-011",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_INVALID"
+      ],
+      "covered_states": [
+        "S_PASSWORD_INVALID",
+        "S_EMAIL_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "b1aafac6-195f-409d-983a-63311826a29b"
+      ],
+      "description": "覆盖迁移 b1aafac6-195f-409d-983a-63311826a29b"
+    },
+    {
+      "sequence_id": "WBS-012",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_INVALID"
+      ],
+      "covered_states": [
+        "S_EMAIL_INVALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "ca224837-4885-4d28-827a-f582706b6344"
+      ],
+      "description": "覆盖迁移 ca224837-4885-4d28-827a-f582706b6344"
+    },
+    {
+      "sequence_id": "WBS-013",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_INVITE_CODE_VALID",
+        "S_INVITE_CODE_VIOLATE",
+        "S_COND_1_SUCCESS",
+        "S_FINAL_SUCCESS"
+      ],
+      "covered_states": [
+        "S_EMAIL_VALID",
+        "S_COND_1_SUCCESS",
+        "S_FINAL_SUCCESS",
+        "S_INVITE_CODE_VIOLATE",
+        "S_INVITE_CODE_VALID",
+        "S_PASSWORD_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "47e5284d-eb5b-4e38-9458-f9d415c521fa",
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "73e46022-a9f9-45b5-a357-504408456a69",
+        "3e946cc2-de25-4bd4-a39a-b4b7e0139f09",
+        "ccd7254f-6414-418c-8290-de636f5e9ef9"
+      ],
+      "description": "覆盖迁移 ccd7254f-6414-418c-8290-de636f5e9ef9 | 合并 WBS-002"
+    },
+    {
+      "sequence_id": "WBS-014",
+      "steps": [
+        "S_INIT",
+        "S_EMAIL_VALID",
+        "S_PASSWORD_VALID",
+        "S_PASSWORD_VIOLATE"
+      ],
+      "covered_states": [
+        "S_PASSWORD_VALID",
+        "S_PASSWORD_VIOLATE",
+        "S_EMAIL_VALID",
+        "S_INIT"
+      ],
+      "covered_transitions": [
+        "ea92fd63-f120-4850-8d97-1d0cac6182ee",
+        "fc34675e-1a1f-40d5-b835-4020378c83d3",
+        "de094612-c76e-4906-b731-4308897f06bb"
+      ],
+      "description": "覆盖迁移 de094612-c76e-4906-b731-4308897f06bb"
+    }
+  ],
+  "optimized": true
+}

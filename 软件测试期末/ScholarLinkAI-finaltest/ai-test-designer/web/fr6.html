@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FR 6.0 - 测试产物展示与导出</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .filter-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card .label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .stat-card.high .value { color: #e74c3c; }
+        .stat-card.medium .value { color: #f39c12; }
+        .stat-card.low .value { color: #27ae60; }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 24px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .tab:hover:not(.active) {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge.high { background: #ffebee; color: #c62828; }
+        .badge.medium { background: #fff3e0; color: #ef6c00; }
+        .badge.low { background: #e8f5e9; color: #2e7d32; }
+        .badge.pass { background: #e8f5e9; color: #2e7d32; }
+        .badge.fail { background: #ffebee; color: #c62828; }
+        .badge.not-executed { background: #e0e0e0; color: #666; }
+        
+        .empty-state {
+            padding: 60px;
+            text-align: center;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .export-group {
+            float: right;
+            margin: 16px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .export-btn {
+            margin: 0;
+        }
+        
+        .req-header {
+            background: #667eea;
+            color: white;
+            padding: 12px 20px;
+            font-weight: 600;
+        }
+        
+        .req-content {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .risk-score {
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .rationale-list {
+            margin-top: 10px;
+            padding-left: 20px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 FR 6.0 - 测试产物展示与导出</h1>
+        
+        <div class="filter-bar">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>需求ID：</label>
+                    <input type="text" id="reqIdFilter" placeholder="搜索需求ID...">
+                </div>
+                <div class="filter-group">
+                    <label>优先级：</label>
+                    <select id="priorityFilter">
+                        <option value="">全部</option>
+                        <option value="high">高</option>
+                        <option value="medium">中</option>
+                        <option value="low">低</option>
+                    </select>
+                </div>
+                <button onclick="loadData()">🔄 刷新数据</button>
+            </div>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="label">需求总数</div>
+                <div class="value" id="statTotal">0</div>
+            </div>
+            <div class="stat-card high">
+                <div class="label">高优先级</div>
+                <div class="value" id="statHigh">0</div>
+            </div>
+            <div class="stat-card medium">
+                <div class="label">中优先级</div>
+                <div class="value" id="statMedium">0</div>
+            </div>
+            <div class="stat-card low">
+                <div class="label">低优先级</div>
+                <div class="value" id="statLow">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button id="casesTabBtn" class="tab active" onclick="showTab('cases')">🧪 测试用例</button>
+            <button id="suiteTabBtn" class="tab" onclick="showTab('suite')">📦 测试套件</button>
+            <button id="riskTabBtn" class="tab" onclick="showTab('risk')">⚠️ 风险评分</button>
+        </div>
+        
+        <div class="content-area">
+            <div id="casesTab" class="tab-content">
+                <div class="export-group">
+                    <button class="export-btn" onclick="exportData('cases', 'json')">📥 导出 JSON</button>
+                    <button class="export-btn" onclick="exportData('cases', 'csv')">📥 导出 CSV</button>
+                    <button class="export-btn" onclick="exportToExcel('cases')">📊 导出 Excel</button>
+                </div>
+                <div class="table-container">
+                    <table id="casesTable">
+                        <thead>
+                            <tr>
+                                <th>case_id</th>
+                                <th>req_id</th>
+                                <th>technique</th>
+                                <th>priority</th>
+                                <th>pass_fail</th>
+                                <th>name</th>
+                                <th>method</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="suiteTab" class="tab-content" style="display: none;">
+                <div class="export-group">
+                    <button class="export-btn" onclick="exportData('suite', 'json')">📥 导出 JSON</button>
+                    <button class="export-btn" onclick="exportData('suite', 'csv')">📥 导出 CSV</button>
+                    <button class="export-btn" onclick="exportToExcel('suite')">📊 导出 Excel</button>
+                </div>
+                <div class="table-container">
+                    <table id="suiteTable">
+                        <thead>
+                            <tr>
+                                <th>suite_id</th>
+                                <th>suite_name</th>
+                                <th>req_id</th>
+                                <th>case_count</th>
+                                <th>execution_order</th>
+                                <th>priority</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="riskTab" class="tab-content" style="display: none;">
+                <div class="export-group">
+                    <button class="export-btn" onclick="exportData('risk', 'json')">📥 导出 JSON</button>
+                    <button class="export-btn" onclick="exportData('risk', 'csv')">📥 导出 CSV</button>
+                    <button class="export-btn" onclick="exportToExcel('risk')">📊 导出 Excel</button>
+                </div>
+                <div id="riskContent">
+                    <div class="empty-state">
+                        <div>选择需求查看风险详情</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allCases = [];
+        let allSuites = [];
+        let allRisks = [];
+        
+        async function loadData() {
+            const reqIdFilter = document.getElementById('reqIdFilter').value;
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            
+            const params = new URLSearchParams();
+            if (reqIdFilter) params.append('req_id', reqIdFilter);
+            if (priorityFilter) params.append('priority', priorityFilter);
+            
+            try {
+                const response = await fetch(`/api/fr6/search?${params}`);
+                const result = await response.json();
+                
+                if (result.ok) {
+                    allCases = [];
+                    allSuites = [];
+                    allRisks = [];
+                    
+                    for (const item of result.results) {
+                        // 获取测试用例详情
+                        if (item.req_id) {
+                            const casesResp = await fetch(`/api/fr6/artifact/${item.req_id}/cases`);
+                            if (casesResp.ok) {
+                                const casesData = await casesResp.json();
+                                if (casesData.data && casesData.data.test_cases) {
+                                    allCases.push(...casesData.data.test_cases.map(c => ({
+                                        ...c,
+                                        req_id: item.req_id
+                                    })));
+                                }
+                            }
+                            
+                            // 获取套件详情
+                            const suiteResp = await fetch(`/api/fr6/artifact/${item.req_id}/suite`);
+                            if (suiteResp.ok) {
+                                const suiteData = await suiteResp.json();
+                                if (suiteData.data && suiteData.data.suite) {
+                                    allSuites.push(suiteData.data.suite);
+                                }
+                            }
+                            
+                            // 获取风险详情
+                            if (item.risk) {
+                                allRisks.push(item.risk);
+                            }
+                        }
+                    }
+                    
+                    updateStats(result.results);
+                    renderCasesTable();
+                    renderSuiteTable();
+                    renderRiskList(result.results);
+                }
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                alert('加载数据失败，请检查服务器连接');
+            }
+        }
+        
+        function updateStats(results) {
+            document.getElementById('statTotal').textContent = results.length;
+            
+            const highCount = results.filter(r => r.risk && r.risk.priority === 'high').length;
+            const mediumCount = results.filter(r => r.risk && r.risk.priority === 'medium').length;
+            const lowCount = results.filter(r => r.risk && r.risk.priority === 'low').length;
+            
+            document.getElementById('statHigh').textContent = highCount;
+            document.getElementById('statMedium').textContent = mediumCount;
+            document.getElementById('statLow').textContent = lowCount;
+        }
+        
+        function showTab(tabName) {
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            // 显示选中的tab
+            document.getElementById(`${tabName}Tab`).style.display = 'block';
+            document.getElementById(`${tabName}TabBtn`)?.classList.add('active');
+        }
+        
+        function renderCasesTable() {
+            const tbody = document.querySelector('#casesTable tbody');
+            
+            if (allCases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">暂无测试用例数据</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = allCases.map(caseItem => `
+                <tr>
+                    <td>${caseItem.case_id}</td>
+                    <td>${caseItem.req_id}</td>
+                    <td>${caseItem.technique}</td>
+                    <td><span class="badge ${caseItem.priority}">${caseItem.priority}</span></td>
+                    <td><span class="badge ${caseItem.pass_fail === true ? 'pass' : caseItem.pass_fail === false ? 'fail' : 'not-executed'}">
+                        ${caseItem.pass_fail === true ? '通过' : caseItem.pass_fail === false ? '失败' : '未执行'}
+                    </span></td>
+                    <td>${caseItem.name}</td>
+                    <td>${caseItem.method}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderSuiteTable() {
+            const tbody = document.querySelector('#suiteTable tbody');
+            
+            if (allSuites.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无测试套件数据</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = allSuites.map(suite => `
+                <tr>
+                    <td>${suite.suite_id}</td>
+                    <td>${suite.suite_name}</td>
+                    <td>${suite.req_id}</td>
+                    <td>${suite.case_count}</td>
+                    <td>${suite.execution_order}</td>
+                    <td><span class="badge ${suite.priority}">${suite.priority}</span></td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderRiskList(results) {
+            const container = document.getElementById('riskContent');
+            
+            if (results.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无风险评分数据</div>';
+                return;
+            }
+            
+            container.innerHTML = results.map(item => {
+                const risk = item.risk;
+                if (!risk) {
+                    return `<div class="req-header">${item.req_id}</div>
+                            <div class="req-content">暂无风险评估数据</div>`;
+                }
+                
+                return `
+                    <div class="req-header">${item.req_id}</div>
+                    <div class="req-content">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div>优先级：<span class="badge ${risk.priority}">${risk.priority}</span></div>
+                                <div>风险评分：<span class="risk-score">${risk.score}</span></div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div>可能性：${risk.likelihood}</div>
+                                <div>影响：${risk.impact}</div>
+                                <div>复杂度：${risk.complexity}</div>
+                            </div>
+                        </div>
+                        <div class="rationale-list">
+                            <div><strong>评估依据：</strong></div>
+                            ${risk.rationale?.map(r => `<div>• ${r}</div>`).join('') || '<div>无</div>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        async function exportData(type, format = 'csv') {
+            const reqIdFilter = document.getElementById('reqIdFilter').value;
+            
+            let url;
+            let filename;
+            let contentType;
+            
+            const artifactType = format === 'json' ? type : `${type}_csv`;
+            
+            if (type === 'cases') {
+                url = reqIdFilter ? `/api/fr6/artifact/${reqIdFilter}/${artifactType}` : `/api/fr6/artifact/all/${artifactType}`;
+                filename = format === 'json' ? 'test_cases.json' : 'test_cases_import.csv';
+                contentType = format === 'json' ? 'application/json' : 'text/csv';
+            } else if (type === 'suite') {
+                url = reqIdFilter ? `/api/fr6/artifact/${reqIdFilter}/${artifactType}` : `/api/fr6/artifact/all/${artifactType}`;
+                filename = format === 'json' ? 'test_suite.json' : 'test_suite_import.csv';
+                contentType = format === 'json' ? 'application/json' : 'text/csv';
+            } else {
+                url = reqIdFilter ? `/api/fr6/artifact/${reqIdFilter}/${artifactType}` : `/api/fr6/artifact/all/${artifactType}`;
+                filename = format === 'json' ? 'risk_report.json' : 'risk_import.csv';
+                contentType = format === 'json' ? 'application/json' : 'text/csv';
+            }
+            
+            try {
+                const response = await fetch(url);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.ok) {
+                        // JSON格式需要格式化
+                        const content = format === 'json' ? JSON.stringify(data.data, null, 2) : data.data;
+                        downloadFile(content, filename, contentType);
+                    }
+                } else {
+                    alert('导出失败，请确保已生成测试产物');
+                }
+            } catch (error) {
+                console.error('导出失败: ', error);
+                alert('导出失败');
+            }
+        }
+        
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function exportToExcel(type) {
+            try {
+                let data = [];
+                let headers = [];
+                let filename = '';
+                
+                if (type === 'cases') {
+                    if (allCases.length === 0) {
+                        showError('暂无测试用例数据，无法导出');
+                        return;
+                    }
+                    headers = ['case_id', 'req_id', 'technique', 'priority', 'pass_fail', 'name', 'method'];
+                    data = allCases.map(caseItem => [
+                        caseItem.case_id,
+                        caseItem.req_id,
+                        caseItem.technique,
+                        caseItem.priority,
+                        caseItem.pass_fail === true ? '通过' : caseItem.pass_fail === false ? '失败' : '未执行',
+                        caseItem.name,
+                        caseItem.method
+                    ]);
+                    filename = '测试用例.xlsx';
+                } else if (type === 'suite') {
+                    if (allSuites.length === 0) {
+                        showError('暂无测试套件数据，无法导出');
+                        return;
+                    }
+                    headers = ['suite_id', 'suite_name', 'req_id', 'case_count', 'execution_order', 'priority'];
+                    data = allSuites.map(suite => [
+                        suite.suite_id,
+                        suite.suite_name,
+                        suite.req_id,
+                        suite.case_count,
+                        suite.execution_order,
+                        suite.priority
+                    ]);
+                    filename = '测试套件.xlsx';
+                } else if (type === 'risk') {
+                    if (allRisks.length === 0) {
+                        showError('暂无风险评分数据，无法导出');
+                        return;
+                    }
+                    headers = ['优先级', '风险评分', '可能性', '影响', '复杂度', '评估依据'];
+                    data = allRisks.map(risk => [
+                        risk.priority,
+                        risk.score,
+                        risk.likelihood,
+                        risk.impact,
+                        risk.complexity,
+                        risk.rationale ? risk.rationale.join('; ') : ''
+                    ]);
+                    filename = '风险评估.xlsx';
+                } else {
+                    showError('不支持的导出类型');
+                    return;
+                }
+                
+                const worksheetData = [headers, ...data];
+                const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+                
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, type === 'cases' ? '测试用例' : type === 'suite' ? '测试套件' : '风险评估');
+                
+                XLSX.writeFile(workbook, filename);
+                
+                showSuccess(`${filename} 导出成功！`);
+            } catch (error) {
+                console.error('Excel导出失败:', error);
+                showError('Excel导出失败，请重试');
+            }
+        }
+        
+        function showError(message) {
+            alert('❌ ' + message);
+        }
+        
+        function showSuccess(message) {
+            alert('✅ ' + message);
+        }
+        
+        // 页面加载时自动加载数据
+        document.addEventListener('DOMContentLoaded', loadData);
+        
+        // 为tab按钮添加点击事件（修复querySelector:contains问题）
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.textContent.includes('测试用例') ? 'cases' : 
+                               tab.textContent.includes('测试套件') ? 'suite' : 'risk';
+                showTab(tabName);
+            });
+        });
+    </script>
+</body>
+</html>
